@@ -31,4 +31,4 @@ class Pacgum(Entity):
             simulation_manager: The simulation manager holding the game state.
         """
         game_state = simulation_manager.game_state
-        game_state.score += game_state.points_per_super_pacgum
+        game_state.score += game_state.points_per_pacgum

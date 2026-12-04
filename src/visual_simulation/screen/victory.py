@@ -20,7 +20,6 @@ class Victory(Screen):
             self.simulation_manager.resource_path("png/pacman_logo_small.png")
         self.pacman_logo: pygame.Surface = self.get_sprite(
             logo_path, 10, 0, 640, 380)
-        self.user_name = ""
 
     def display_screen(self) -> None:
         """Render the victory screen, prompting for a name if applicable."""
@@ -33,13 +32,15 @@ class Victory(Screen):
         if self.is_score_in_leaderboard() is True:
             self.handle_user_writing()
 
+            score = self.simulation_manager.game_state.score
             text_prompt = \
                 self.simulation_manager.text_rendering.render_regular_text(
-                    "Enter your name to save your score", (255, 255, 0))
+                    f"Enter your name to save your score ({score})",
+                    (255, 255, 0))
 
             user_name = \
                 self.simulation_manager.text_rendering.render_regular_text(
-                    self.user_name, (255, 255, 0))
+                    self.simulation_manager.user_name, (255, 255, 0))
             button_text = \
                 self.simulation_manager.text_rendering.render_regular_text(
                     "Save Highscore", (255, 255, 0))
@@ -78,18 +79,9 @@ class Victory(Screen):
         """Save the current score to the leaderboard and go to the leaderboard
         screen."""
         self.simulation_manager.screen_manager.leaderboard.add_new_highscore(
-            self.simulation_manager.game_state.score, self.user_name)
+            self.simulation_manager.game_state.score,
+            self.simulation_manager.user_name)
         self.leaderboard_screen()
-
-    def handle_user_writing(self) -> None:
-        """Update the entered user name from the current key press or deletion.
-        """
-        if self.simulation_manager.key_pressed is not None:
-            if self.simulation_manager.key_pressed.isprintable():
-                if len(self.user_name) < 10:
-                    self.user_name += self.simulation_manager.key_pressed
-            if self.simulation_manager.delete_pressed is True:
-                self.user_name = self.user_name[0:-1]
 
     def screen_selector(self, events: list[pygame.event.Event]) -> None:
         """Handle input events, exiting the game or returning to the main menu.

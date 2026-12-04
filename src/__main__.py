@@ -32,6 +32,9 @@ class Main:
             if not isinstance(json_parsing.file_content, dict):
                 raise ValueError("Data error: invalid json data type")
             pacman_data = JsonData(**json_parsing.file_content)
+            simulation_manager = SimulationManager(pacman_data)
+            simulation_manager.launch()
+            simulation_manager.screen_manager.leaderboard.export_highscore()
 
         except ValidationError as e:
             error = e.errors()[0]
@@ -41,10 +44,6 @@ class Main:
         except (FileNotFoundError, ImportError, OSError, ValueError) as e:
             print(f"File error: {e}", file=sys.stderr)
             return
-
-        simulation_manager = SimulationManager(pacman_data)
-        simulation_manager.launch()
-        simulation_manager.screen_manager.leaderboard.export_highscore()
 
 
 if __name__ == "__main__":

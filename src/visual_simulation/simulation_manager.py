@@ -37,6 +37,7 @@ class SimulationManager():
         self.delete_pressed = False
         self.key_pressed: str | None = None
         self.mouse_click: tuple[int, int] | None = None
+        self.user_name: str = ""
 
         self.game_state: GameState = GameState(json_data)
         self.text_rendering: TextRendering = TextRendering()
