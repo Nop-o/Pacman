@@ -97,7 +97,7 @@ class JsonData(BaseModel):
         is_cheat_active: Whether the cheat mode is active (default False)
     """
 
-    model_config = ConfigDict(extra="forbid", validate_assignment=True)
+    model_config = ConfigDict(extra="ignore", validate_assignment=True)
 
     lives: int = Field(default=3, ge=1, le=200)
     pacgum: int = Field(default=200, ge=1, le=100000)

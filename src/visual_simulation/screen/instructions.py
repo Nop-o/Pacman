@@ -92,7 +92,7 @@ class Instructions(Screen):
             self.simulation_manager.text_rendering.render_regular_text(
                 "Your mission is to eat all of the pacgum.", (255, 255, 0)),
             self.simulation_manager.text_rendering.render_regular_text(
-                "Use W,A,S,D to move around.", (255, 255, 0)),
+                "Use directional arrow to move around.", (255, 255, 0)),
             self.simulation_manager.text_rendering.render_regular_text(
                 "But be careful !!", (255, 255, 0)),
             self.simulation_manager.text_rendering.render_regular_text(

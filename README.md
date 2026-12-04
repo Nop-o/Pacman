@@ -30,12 +30,11 @@ configuration file with comment support, and a cheat mode dedicated to peer
 review.
 
 ## Download
- 
+
 A ready-to-play, packaged build (Linux) is available on itch.io:
 
-URL: https://ekvod.itch.io/pacman
-password: password
-
+- URL: https://ekvod.itch.io/pacman
+- Password: `password`
 
 ## Instructions
 
@@ -50,8 +49,8 @@ make debug         # run the game under pdb
 make lint          # flake8 + mypy (standard checks)
 make lint-strict   # flake8 + mypy --strict
 make clean         # remove __pycache__ and .mypy_cache
+make package       # build the packaged game
 make help          # list all available commands
-make package       # create a package
 ```
 
 The game itself is launched as:
@@ -60,10 +59,14 @@ The game itself is launched as:
 uv run python3 -m src config.json
 ```
 
+The entry point is the `src` package (`src/__main__.py`), which plays the role
+of the `pac-man.py` script shown in the subject.
+
 It takes **exactly one** argument: a path to a JSON configuration file. Any
 error in the configuration (missing file, invalid value, missing key) is
-handled gracefully — invalid values are clamped to safe defaults and a clear
-message is logged; the program never crashes with a raw traceback.
+handled gracefully: invalid or missing values are replaced by their default
+and a clear message is printed. The program never crashes with a raw
+traceback.
 
 ### Controls
 
@@ -80,22 +83,39 @@ message is logged; the program never crashes with a raw traceback.
 The game is configured through a JSON file. In addition to standard JSON,
 lines starting with `#` are treated as comments and ignored. The file is
 validated and parsed into a `pydantic` model (`JsonData`), which enforces
-value ranges and provides sane defaults.
+value ranges and provides defaults.
 
-| Key                          | Type | Constraints                  | Description                                             |
-|-------------------------------|------|-------------------------------|----------------------------------------------------------|
-| `lives`                       | int  | `0 <= lives <= 200`           | Number of lives the player starts with                   |
-| `pacgum`                       | int  | `pacgum >= 1`                  | Number of pacgums placed in the maze                      |
-| `points_per_pacgum`            | int  | `0 <= x <= 100000`      | Points earned per pacgum eaten                            |
-| `points_per_super_pacgum`      | int  | `0 <= x <= 100000`      | Points earned per super-pacgum eaten                      |
-| `super_pacgum_cooldown`        | int  | `1 <= x <= 1000`              | Duration (seconds) ghosts stay edible after a super-pacgum|
-| `points_per_ghost`             | int  | `0 <= x <= 100000`      | Points earned per edible ghost eaten                      |
-| `seed`                         | int  | `-100000 <= x <= 100000`, default `42` | Seed used to generate the first maze         |
-| `level_max_time`               | int  | `20 <= x <= 100000`       | Time limit (seconds) allotted to complete a level         |
-| `is_cheat_active`              | bool | —                              | Enables or disables the cheat mode                         |
+| Key                       | Type | Range            | Default | Description                                                |
+|---------------------------|------|------------------|---------|------------------------------------------------------------|
+| `lives`                   | int  | 1 – 200          | `3`     | Number of lives the player starts with                     |
+| `pacgum`                  | int  | 1 – 100000       | `200`   | Number of pacgums placed in the maze                       |
+| `points_per_pacgum`       | int  | 0 – 100000       | `200`   | Points earned per pacgum eaten                             |
+| `points_per_super_pacgum` | int  | 0 – 100000       | `500`   | Points earned per super-pacgum eaten                       |
+| `super_pacgum_cooldown`   | int  | 1 – 1000         | `20`    | Duration (seconds) ghosts stay edible after a super-pacgum |
+| `points_per_ghost`        | int  | 0 – 100000       | `1000`  | Points earned per edible ghost eaten                       |
+| `level_max_time`          | int  | 20 – 100000      | `90`    | Time limit (seconds) allotted to complete a level          |
+| `seed`                    | int  | -100000 – 100000 | random  | Seed used to generate the first maze                       |
+| `is_cheat_active`         | bool | —                | `false` | Enables or disables the cheat mode                         |
 
-Any missing or invalid key falls back to its default (when one exists) or
-causes a clear, non-fatal error message. Unknown keys are ignored.
+Any missing or invalid value is replaced by its default and a message is
+printed; the game always starts. Unknown keys are ignored.
+
+Example:
+
+```json
+# Pac-Man configuration
+{
+    "lives": 3,
+    "pacgum": 200,
+    "points_per_pacgum": 200,
+    "points_per_super_pacgum": 500,
+    "super_pacgum_cooldown": 20,
+    "points_per_ghost": 1000,
+    "level_max_time": 90,
+    "seed": 42,
+    "is_cheat_active": false
+}
+```
 
 ## Highscore
 
@@ -105,18 +125,19 @@ Highscores are persisted across two JSON files, `highscore.json` and
 dependency while remaining fully human-readable and easy to inspect or reset
 manually during development and peer review.
 
-The top 10 scores are loaded at game start and saved whenever the game ends
-(win or lose), once the player has entered their name (max 10 characters,
-alphanumeric and spaces only, non-negative integer score).
+The top 10 scores are loaded at game start and displayed from the main menu.
+They are saved whenever the game ends (win or lose), once the player has
+entered their name (max 10 characters, alphanumeric and spaces only) with a
+non-negative integer score.
 
 ## Maze Generation
 
 Level generation relies entirely on an externally assigned **A-Maze-ing**
-package — no custom maze generator was written for this project, per the
+package: no custom maze generator was written for this project, per the
 subject's requirements. At the start of each level, the game imports the
-assigned package and calls its maze-creation function, passing it a seed
-(a fixed seed, e.g. `42`, for the first level, and a freshly generated seed
-for every subsequent level).
+assigned package and calls its maze-creation function with a seed. The first
+level uses the `seed` value from the configuration file (e.g. `42`), and
+every subsequent level uses a freshly generated random seed.
 
 Our loader (`Maze`, in `src/maze`) adapts to the package's interface as-is,
 without modifying it.
@@ -124,7 +145,7 @@ without modifying it.
 ## Implementation
 
 The game runs on a single main loop (`launch`) driven by `time.monotonic()`,
-using a time-accumulator pattern to decouple game logic from rendering
+using a time-accumulator pattern to decouple game logic from the rendering
 framerate:
 
 - A dedicated accumulator (`time_elapse` / `move_timer`) paces character
@@ -135,24 +156,24 @@ framerate:
 - Character positions are rendered with linear interpolation between the
   previous and current maze cell (`prev_line_pos`/`prev_column_pos` vs.
   `line_pos`/`column_pos`), producing a smooth sliding motion between cells
-  rather than a per-cell teleport, while collision/game logic still operates
-  on discrete grid coordinates.
+  rather than a per-cell teleport, while collision and game logic still
+  operate on discrete grid coordinates.
 - The main loop resynchronizes its frame-time reference whenever the game is
   paused, so that time spent in pause is never accumulated into the movement
   or animation timers (preventing an action backlog on resume).
 
 Ghost pathfinding uses a Depth-First Search algorithm (`DepthFirstSearch`) to
-compute the shortest path from a ghost's current cell to its current goal
-cell; each ghost subclass only defines *what* that goal is (chase Pac-Man,
-ambush ahead of Pac-Man's direction, flee to a far corner, or a
-semi-random target), reusing the same pathing and movement logic from the
-shared `Ghost` base class.
+compute a path from a ghost's current cell to its current goal cell. Each
+ghost subclass only defines *what* that goal is (chase Pac-Man, ambush ahead
+of Pac-Man's direction, flee to a far corner, or a semi-random target), and
+reuses the same pathing and movement logic from the shared `Ghost` base
+class.
 
 Configuration parsing is handled by a small two-stage pipeline: a
 `JsonParsing` class strips comments and rejects duplicate keys from the raw
 file before delegating actual JSON parsing to `json5`, and the resulting
 dictionary is validated against a `pydantic` `BaseModel` (`JsonData`) that
-enforces types, bounds, and defaults.
+enforces types, bounds and defaults.
 
 ## General Software Architecture
 ```mermaid
@@ -247,12 +268,13 @@ class node_gameplay_screen,node_level,node_cheat toneMint
 class node_maze,node_pathfinding,node_characters,node_collectibles toneRose
 class node_game_state,node_leaderboard,node_user,node_config_file,node_pygame,node_maze_package toneIndigo
 ```
+
 The codebase is organized into a few cooperating packages:
- 
+
 - **`entity`** — the game's actors.
   - `Character` (abstract base class): shared position, direction, sprite
-    state, and movement logic for anything that moves on the grid.
-  - `Pacman`: player-controlled character, tracks its last move direction,
+    state and movement logic for anything that moves on the grid.
+  - `Pacman`: player-controlled character; tracks its last move direction,
     invincibility state and moving sprite sets.
   - `Ghost` (abstract, extends `Character`): shared ghost behavior (edible
     state, running away, chasing, sprite selection); each concrete ghost
@@ -274,34 +296,81 @@ The codebase is organized into a few cooperating packages:
   - `Screen` (abstract base class): shared UI helpers (buttons, text
     rendering, rectangle drawing) and the screen-transition methods used by
     every concrete screen.
-  - `Level` (extends `Screen`): the core gameplay screen — owns the maze, the
-    player, the ghosts, the pacgums, the movement/animation timers, and the
+  - `Level` (extends `Screen`): the core gameplay screen; owns the maze, the
+    player, the ghosts, the pacgums, the movement/animation timers and the
     cheat-mode integration.
   - `GamePlay` (extends `Screen`): wraps the actual playing session, composed
     of `Level` (the maze/gameplay itself) and `HUD` (score, lives, level,
-    remaining time), each handling its own dedicated visual concern.
-  - `Victory` / `GameOver` (extend `Screen`): each handles the visual and
+    remaining time), each handling its own visual concern.
+  - `Victory` / `GameOver` (extend `Screen`): each handles the visuals and
     logic of its own end-of-game outcome (win screen vs. game-over screen),
     including prompting the player to enter their name for the highscore.
-  - `MainMenu` (extends `Screen`): the game's entry point — start a new game,
+  - `MainMenu` (extends `Screen`): the game's entry point; start a new game,
     view highscores, view instructions, or exit.
   - `PauseMenu` (extends `Screen`): shown when the player pauses an ongoing
-    game — resume, or return to the main menu.
+    game; resume, or return to the main menu.
   - `Instructions` (extends `Screen`): displays the game's controls and
     rules.
-- **Configuration** — `JsonParsing` (comment-stripping + duplicate-key
+- **Configuration** — `JsonParsing` (comment stripping and duplicate-key
   detection) and `JsonData` (a `pydantic` model validating and defaulting
   every game parameter).
 
 ## Project Management
 
-The project structure and architecture were designed together during an initial planning phase, after which tasks were split between nmontard and adamez-f. Every addition or change was discussed between the two of us, and each of us reviewed the other's code before it was merged.
+The project structure and architecture were designed together during an
+initial planning phase, after which tasks were split between nmontard and
+adamez-f. Every addition or change was discussed between the two of us, and
+each of us reviewed the other's code before it was merged.
+
+
+Tasks were split as follows:
+
+- **Entities**
+  - creation: adamez-f
+  - optimization: adamez-f, nmontard
+  - sprite retrieving: adamez-f
+- **Level screen**
+  - visuals: nmontard
+  - animation: nmontard
+  - ghost algorithm: adamez-f, nmontard
+  - turn logic: nmontard
+  - HUD: nmontard
+  - cheats: nmontard
+- **Launching screen**
+  - visuals: adamez-f
+  - animation: adamez-f
+  - ghost/Pac-Man algorithm: adamez-f
+- **Main menu / Pause / Instructions screens**
+  - visuals: adamez-f
+  - animation (instructions): adamez-f
+- **Leaderboard**
+  - visuals: nmontard, adamez-f
+  - import/export: nmontard
+  - error handling: nmontard, adamez-f
+- **Game over / Victory screens**
+  - visuals: nmontard, adamez-f
+  - user input: nmontard
+- **Maze packaging**: nmontard
+- **Simulation manager**
+  - turn logic: adamez-f, nmontard
+  - utility functions: adamez-f, nmontard
+- **Parsing**
+  - config/data retrieving: adamez-f
+  - clamping: adamez-f
+- **Maze**
+  - maze structure: nmontard
+  - maze utils: nmontard
+- **Main**
+  - logic: adamez-f
+  - error handling: adamez-f
 
 ## Resources
 
 - [Pygame documentation](https://www.pygame.org/docs/) — used throughout for
-  rendering, event handling, and surfaces
-  .
-- [Real pac-man](https://pacmanonline.org/)
+  rendering, event handling and surfaces.
+- [Real Pac-Man](https://pacmanonline.org/) — reference for the original
+  gameplay.
 - [Clamping tutorial](https://labex.io/tutorials/python-how-to-clamp-values-in-python-programming-462675)
-- AI was used during development to help debug
+  — used for configuration value handling.
+
+**AI usage:** AI was used during development to help debug**
