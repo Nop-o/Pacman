@@ -39,6 +39,7 @@ class Instructions(Screen):
         screen.blit(screen_titles[0], (
             self.get_center_width(screen_titles[0]), main_title_padding))
 
+        i: int = 1
         for i in range(1, len(screen_titles), 1):
             screen.blit(screen_titles[i], (
                 text_x_padding,
@@ -90,6 +91,8 @@ class Instructions(Screen):
                 "You are a Pacman.", (255, 255, 0)),
             self.simulation_manager.text_rendering.render_regular_text(
                 "Your mission is to eat all of the pacgum.", (255, 255, 0)),
+            self.simulation_manager.text_rendering.render_regular_text(
+                "Use W,A,S,D to move around.", (255, 255, 0)),
             self.simulation_manager.text_rendering.render_regular_text(
                 "But be careful !!", (255, 255, 0)),
             self.simulation_manager.text_rendering.render_regular_text(
