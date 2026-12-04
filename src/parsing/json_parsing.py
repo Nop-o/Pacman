@@ -65,7 +65,7 @@ class JsonParsing:
 
         for key, value in pairs:
             if key in result:
-                raise ValueError(f"Key error: duplicate key '{key}'")
+                raise ValueError(f"duplicate key found in config file ({key})")
 
             result[key] = value
 
@@ -84,13 +84,13 @@ class JsonData(BaseModel):
         lives: Number of lives (1 to 200, default 3).
         pacgum: Number of pac-gums (1 to 100000, default 200).
         points_per_pacgum:
-            Points for a pac-gum (-100000 to 100000, default 200)
+            Points for a pac-gum (0 to 100000, default 200)
         points_per_super_pacgum:
-            Points for a super pac-gum (-100000 to 100000, default 500)
+            Points for a super pac-gum (0 to 100000, default 500)
         super_pacgum_cooldown:
             Cooldown of the super pac-gum (1 to 1000, default 20)
         points_per_ghost:
-            Points for a ghost (-100000 to 100000, default 1000)
+            Points for a ghost (0 to 100000, default 1000)
         level_max_time:
             Maximum time of a level (20 to 100000, default 90).
         seed: Random seed (-100000 to 100000)
@@ -101,10 +101,10 @@ class JsonData(BaseModel):
 
     lives: int = Field(default=3, ge=1, le=200)
     pacgum: int = Field(default=200, ge=1, le=100000)
-    points_per_pacgum: int = Field(default=200, ge=-100000, le=100000)
-    points_per_super_pacgum: int = Field(default=500, ge=-100000, le=100000)
+    points_per_pacgum: int = Field(default=200, ge=0, le=100000)
+    points_per_super_pacgum: int = Field(default=500, ge=0, le=100000)
     super_pacgum_cooldown: int = Field(default=20, ge=1, le=1000)
-    points_per_ghost: int = Field(default=1000, ge=-100000, le=100000)
+    points_per_ghost: int = Field(default=1000, ge=0, le=100000)
     level_max_time: int = Field(default=90, ge=20, le=100000)
     seed: int = Field(
         default_factory=lambda: random.randint(-100000, 100000),

@@ -37,6 +37,8 @@ class LeaderBoard(Screen):
             score: The score to add.
             name: The name associated with the score.
         """
+        if not name:
+            return
         if not self._is_score_in_top_10(score):
             return
 
@@ -50,6 +52,8 @@ class LeaderBoard(Screen):
 
         for i in range(position + 1, 11):
             self.update_leaderboard(i, old_scores[i - 1], old_names[i - 1])
+
+        self.simulation_manager.user_name = ""
 
     def update_leaderboard(self, position: int, score: int, name: str) -> None:
         """Set the score and name at a given leaderboard position.
@@ -165,9 +169,14 @@ class LeaderBoard(Screen):
                          starting_height - 30))
         for i in range(1, 11, 1):
             try:
+                score: str
+                if self.scores[i] > 1000000000:
+                    score = "999999999..."
+                else:
+                    score = str(self.scores[i])
                 screen.blit((
                     self.simulation_manager.text_rendering.render_small_title(
-                        f"{self.scores[i]}", (255, 255, 0))),
+                        f"{score}", (255, 255, 0))),
                     (starting_width + (padding_width * 2.5),
                      starting_height + (padding_height * i))
                         )
@@ -203,8 +212,29 @@ class LeaderBoard(Screen):
             with open(path_name, "r") as file:
                 raw_names = json.loads(file.read())
                 self.names = {int(k): v for k, v in raw_names.items()}
-        except FileNotFoundError:
+        except (FileNotFoundError, json.decoder.JSONDecodeError):
             self._init_score()
+        if not self.scores or not self.names:
+            self._init_score()
+
+        for i in range(1, 11, 1):
+            if i not in self.scores.keys() or i not in self.names.keys():
+                self._init_score()
+                break
+            if not self.names[i]:
+                if self.scores[i] != 0:
+                    raise ValueError(
+                        "highscore name file has an invalid "
+                        f"value at position {i}")
+            temp = self.names[i].replace(" ", "")
+            if temp and not temp.isalnum():
+                raise ValueError(
+                    f"highscore name file has an invalid value at position {i}"
+                )
+            if self.scores[i] < 0:
+                raise ValueError(
+                    f"highscore file has an invalid value at position {i}"
+                )
 
     def screen_selector(self, events: list[pygame.event.Event]) -> None:
         """Handle input events, exiting the game or returning to the main menu.

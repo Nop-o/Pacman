@@ -57,7 +57,7 @@ make package       # create a package
 The game itself is launched as:
 
 ```bash
-python3 -m src config.json
+uv run python3 -m src config.json
 ```
 
 It takes **exactly one** argument: a path to a JSON configuration file. Any
@@ -86,12 +86,12 @@ value ranges and provides sane defaults.
 |-------------------------------|------|-------------------------------|----------------------------------------------------------|
 | `lives`                       | int  | `0 <= lives <= 200`           | Number of lives the player starts with                   |
 | `pacgum`                       | int  | `pacgum >= 1`                  | Number of pacgums placed in the maze                      |
-| `points_per_pacgum`            | int  | `-100000 <= x <= 100000`      | Points earned per pacgum eaten                            |
-| `points_per_super_pacgum`      | int  | `-100000 <= x <= 100000`      | Points earned per super-pacgum eaten                      |
+| `points_per_pacgum`            | int  | `0 <= x <= 100000`      | Points earned per pacgum eaten                            |
+| `points_per_super_pacgum`      | int  | `0 <= x <= 100000`      | Points earned per super-pacgum eaten                      |
 | `super_pacgum_cooldown`        | int  | `1 <= x <= 1000`              | Duration (seconds) ghosts stay edible after a super-pacgum|
-| `points_per_ghost`             | int  | `-100000 <= x <= 100000`      | Points earned per edible ghost eaten                      |
-| `seed`                         | int  | `-1000000000 <= x <= 1000000000`, default `42` | Seed used to generate the first maze         |
-| `level_max_time`               | int  | `20 <= x <= 1000000000`       | Time limit (seconds) allotted to complete a level         |
+| `points_per_ghost`             | int  | `0 <= x <= 100000`      | Points earned per edible ghost eaten                      |
+| `seed`                         | int  | `-100000 <= x <= 100000`, default `42` | Seed used to generate the first maze         |
+| `level_max_time`               | int  | `20 <= x <= 100000`       | Time limit (seconds) allotted to complete a level         |
 | `is_cheat_active`              | bool | —                              | Enables or disables the cheat mode                         |
 
 Any missing or invalid key falls back to its default (when one exists) or
@@ -253,7 +253,7 @@ The codebase is organized into a few cooperating packages:
   - `Character` (abstract base class): shared position, direction, sprite
     state, and movement logic for anything that moves on the grid.
   - `Pacman`: player-controlled character, tracks its last move direction,
-    invincibility state, and dying/moving sprite sets.
+    invincibility state and moving sprite sets.
   - `Ghost` (abstract, extends `Character`): shared ghost behavior (edible
     state, running away, chasing, sprite selection); each concrete ghost
     (`Shadow`, `Speedy`, `Bashful`, `Pokey`) only implements `get_goal()` to
@@ -300,5 +300,8 @@ The project structure and architecture were designed together during an initial 
 ## Resources
 
 - [Pygame documentation](https://www.pygame.org/docs/) — used throughout for
-  rendering, event handling, and surfaces.
-- AI assistance (Claude) was used during development to help debug
+  rendering, event handling, and surfaces
+  .
+- [Real pac-man](https://pacmanonline.org/)
+- [Clamping tutorial](https://labex.io/tutorials/python-how-to-clamp-values-in-python-programming-462675)
+- AI was used during development to help debug

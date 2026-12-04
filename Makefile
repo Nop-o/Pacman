@@ -48,7 +48,7 @@ lint-strict:
 	uv run mypy	--strict $(SRC_DIR)
 
 package: install
-	uv run pyinstaller --onefile --name pacman --add-data "png:png" run.py
+	uv run pyinstaller --onefile --name pacman --add-data "png:png" pac-man.py
 	zip -j dist/pacman.zip dist/pacman config.json
 
 .PHONY: install run debug clean lint lint-strict help package

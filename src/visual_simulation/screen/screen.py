@@ -32,14 +32,12 @@ class Screen(ABC):
         """
         self.simulation_manager.state_to_call = \
             self.simulation_manager.screen_manager.victory.display_screen
-        self.simulation_manager.screen_manager.victory.user_name = ""
 
     def game_over_screen(self) -> None:
         """Switch the active screen to the game over screen, resetting its
         input."""
         self.simulation_manager.state_to_call = \
             self.simulation_manager.screen_manager.game_over.display_screen
-        self.simulation_manager.screen_manager.game_over.user_name = ""
 
     def game_play_screen(self) -> None:
         """Switch the active screen to gameplay, resetting the level's timers.
@@ -275,3 +273,16 @@ class Screen(ABC):
         image.blit(source_image, (0, 0), (x, y, width, height))
 
         return image
+
+    def handle_user_writing(self) -> None:
+        """Update the entered user name from the current key press or
+        deletion."""
+        if self.simulation_manager.key_pressed is not None:
+            if (self.simulation_manager.key_pressed.isalnum() or
+               self.simulation_manager.key_pressed == " "):
+                if len(self.simulation_manager.user_name) < 10:
+                    self.simulation_manager.user_name +=\
+                        self.simulation_manager.key_pressed
+            if self.simulation_manager.delete_pressed is True:
+                self.simulation_manager.user_name =\
+                    self.simulation_manager.user_name[0:-1]

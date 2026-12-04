@@ -36,11 +36,6 @@ class Pacman(Character):
               path, 851, 454 + (i * 50), 35, 35)
               for i in range(0, 3, 1)]]
 
-        self.pacman_dying_sprites: list[pygame.Surface] = \
-            [self.get_sprite(
-             path, 351, 4 + (i * 50), 35, 35)
-             for i in range(0, 11, 1)]
-
     def _set_starting_position(self) -> tuple[int, int]:
         """Find Pac-Man's starting position, at the maze's center if possible.
 
