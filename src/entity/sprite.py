@@ -18,9 +18,14 @@ class Sprite:
         Returns:
             A surface containing the extracted sprite, with alpha channel.
         """
-        source_image = pygame.image.load(file_path).convert_alpha()
-
+        source_image = pygame.image.load(file_path)
         image = pygame.Surface((width, height), pygame.SRCALPHA)
-        image.blit(source_image, (0, 0), (x, y, width, height))
+
+        src_w, src_h = source_image.get_size()
+
+        for j in range(height):
+            for i in range(width):
+                if x + i < src_w and y + j < src_h:
+                    image.set_at((i, j), source_image.get_at((x + i, y + j)))
 
         return image
