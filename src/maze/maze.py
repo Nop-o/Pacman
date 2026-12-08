@@ -22,9 +22,15 @@ class Maze():
             seed: Seed used to generate the maze layout.
         """
         self.cases: list[list[Case]] = []
-        generator: MazeGenerator = MazeGenerator()
-        generator.generate(seed)
-        self.create_cases(generator.maze)
+        try:
+            generator: MazeGenerator = MazeGenerator()
+            generator.generate(seed)
+            raw_maze = generator.maze
+        except Exception as e:
+            raise ValueError(f"Maze generator failed: {e}") from e
+        if not raw_maze or not raw_maze[0]:
+            raise ValueError("Maze generator returned an empty maze")
+        self.create_cases(raw_maze)
         self.nb_line: int = len(self.cases)
         self.nb_column: int = len(self.cases[0])
 

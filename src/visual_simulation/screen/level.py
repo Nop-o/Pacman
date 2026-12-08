@@ -340,7 +340,7 @@ class Level(Screen):
         super_pacgum_1 = SuperPacgum(0, 0)
         super_pacgum_2 = SuperPacgum(nb_line, 0)
         super_pacgum_3 = SuperPacgum(0, nb_column)
-        super_pacgum_4 = SuperPacgum(nb_column, nb_line)
+        super_pacgum_4 = SuperPacgum(nb_line, nb_column)
 
         self.maze.cases[0][0].pacgum = super_pacgum_1
         self.maze.cases[nb_line][0].pacgum = super_pacgum_2

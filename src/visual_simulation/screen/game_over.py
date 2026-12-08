@@ -55,9 +55,11 @@ class GameOver(Screen):
                 button_pos, button_text, self.button_action, 50, 20)
 
         else:
+            score = self.simulation_manager.game_state.score
             text_prompt = \
                 self.simulation_manager.text_rendering.render_regular_text(
-                    "Press RETURN to go back to main menu ...", (255, 255, 0)
+                    f"Final score: {score} - Press RETURN to continue ...",
+                    (255, 255, 0)
                     )
 
         self.draw_text(game_over_text, width_adjust=0, height_adjust=-100)
@@ -81,7 +83,7 @@ class GameOver(Screen):
         """
         return (
             self.simulation_manager.game_state.score >
-            self.simulation_manager.screen_manager.leaderboard.scores[9])
+            self.simulation_manager.screen_manager.leaderboard.scores[10])
 
     def screen_selector(self, events: list[pygame.event.Event]) -> None:
         """Handle input events, exiting the game or returning to the main menu.

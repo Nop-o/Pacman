@@ -1,5 +1,6 @@
 from abc import ABC, abstractmethod
 import pygame
+import random
 from typing import TYPE_CHECKING, Callable
 
 if TYPE_CHECKING:
@@ -80,7 +81,7 @@ class Screen(ABC):
         if self.simulation_manager.game_state.nb_level + 1 >= 11:
             self.victory_screen()
             return
-        self.simulation_manager.game_state.seed += 1
+        self.simulation_manager.game_state.seed = random.randint(1, 100000)
         self.simulation_manager.game_state.nb_level += 1
         self.simulation_manager.game_state.is_game_won = False
         self.simulation_manager.screen_manager.game_play.level =\

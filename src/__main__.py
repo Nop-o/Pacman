@@ -38,7 +38,7 @@ class Main:
 
         except ValidationError as e:
             error = e.errors()[0]
-            print(f"{error['msg']}: missing {error["loc"][0]} key",
+            print(f"{error['msg']}: missing {error['loc'][0]} key",
                   file=sys.stderr)
             return
         except (FileNotFoundError, ImportError, OSError, ValueError) as e:

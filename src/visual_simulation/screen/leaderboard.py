@@ -54,6 +54,7 @@ class LeaderBoard(Screen):
             self.update_leaderboard(i, old_scores[i - 1], old_names[i - 1])
 
         self.simulation_manager.user_name = ""
+        self.export_highscore()
 
     def update_leaderboard(self, position: int, score: int, name: str) -> None:
         """Set the score and name at a given leaderboard position.
@@ -193,10 +194,13 @@ class LeaderBoard(Screen):
         path_name = self.simulation_manager.persistent_data_path(
             "highscore_name.json"
         )
-        with open(path_score, "w") as file:
-            file.write(json.dumps(self.scores))
-        with open(path_name, "w") as file:
-            file.write(json.dumps(self.names))
+        try:
+            with open(path_score, "w") as file:
+                file.write(json.dumps(self.scores))
+            with open(path_name, "w") as file:
+                file.write(json.dumps(self.names))
+        except OSError as e:
+            print(f"Highscore save error: {e}", file=sys.stderr)
 
     def _import_highscore(self) -> None:
         """Load scores and names from their JSON files, or initialize them."""
@@ -208,33 +212,46 @@ class LeaderBoard(Screen):
         try:
             with open(path_score, "r") as file:
                 raw_scores = json.loads(file.read())
-                self.scores = {int(k): v for k, v in raw_scores.items()}
             with open(path_name, "r") as file:
                 raw_names = json.loads(file.read())
-                self.names = {int(k): v for k, v in raw_names.items()}
-        except (FileNotFoundError, json.decoder.JSONDecodeError):
-            self._init_score()
-        if not self.scores or not self.names:
-            self._init_score()
 
-        for i in range(1, 11, 1):
-            if i not in self.scores.keys() or i not in self.names.keys():
-                self._init_score()
-                break
-            if not self.names[i]:
-                if self.scores[i] != 0:
+            if not isinstance(raw_scores, dict) or not isinstance(
+                    raw_names, dict):
+                raise ValueError("highscore files must contain JSON objects")
+
+            self.scores = {int(k): v for k, v in raw_scores.items()}
+            self.names = {int(k): v for k, v in raw_names.items()}
+
+            for i in range(1, 11, 1):
+                if i not in self.scores or i not in self.names:
+                    raise ValueError(f"missing leaderboard key {i}")
+
+                score = self.scores[i]
+                name = self.names[i]
+
+                if isinstance(score, bool) or not isinstance(score, int) or \
+                        score < 0:
+                    raise ValueError(
+                        f"highscore file has an invalid value at position {i}")
+                if not isinstance(name, str) or len(name) > 10:
                     raise ValueError(
                         "highscore name file has an invalid "
                         f"value at position {i}")
-            temp = self.names[i].replace(" ", "")
-            if temp and not temp.isalnum():
-                raise ValueError(
-                    f"highscore name file has an invalid value at position {i}"
-                )
-            if self.scores[i] < 0:
-                raise ValueError(
-                    f"highscore file has an invalid value at position {i}"
-                )
+                if not name and score != 0:
+                    raise ValueError(
+                        "highscore name file has an invalid "
+                        f"value at position {i}")
+
+                temp = name.replace(" ", "")
+                if temp and not temp.isalnum():
+                    raise ValueError(
+                        "highscore name file has an invalid "
+                        f"value at position {i}")
+
+        except (FileNotFoundError, OSError, json.decoder.JSONDecodeError,
+                ValueError, TypeError) as e:
+            print(f"Highscore load warning: {e}", file=sys.stderr)
+            self._init_score()
 
     def screen_selector(self, events: list[pygame.event.Event]) -> None:
         """Handle input events, exiting the game or returning to the main menu.
