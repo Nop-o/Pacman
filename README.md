@@ -322,47 +322,7 @@ initial planning phase, after which tasks were split between nmontard and
 adamez-f. Every addition or change was discussed between the two of us, and
 each of us reviewed the other's code before it was merged.
 
-
-Tasks were split as follows:
-
-- **Entities**
-  - creation: adamez-f
-  - optimization: adamez-f, nmontard
-  - sprite retrieving: adamez-f
-- **Level screen**
-  - visuals: nmontard
-  - animation: nmontard
-  - ghost algorithm: adamez-f, nmontard
-  - turn logic: nmontard
-  - HUD: nmontard
-  - cheats: nmontard
-- **Launching screen**
-  - visuals: adamez-f
-  - animation: adamez-f
-  - ghost/Pac-Man algorithm: adamez-f
-- **Main menu / Pause / Instructions screens**
-  - visuals: adamez-f
-  - animation (instructions): adamez-f
-- **Leaderboard**
-  - visuals: nmontard, adamez-f
-  - import/export: nmontard
-  - error handling: nmontard, adamez-f
-- **Game over / Victory screens**
-  - visuals: nmontard, adamez-f
-  - user input: nmontard
-- **Maze packaging**: nmontard
-- **Simulation manager**
-  - turn logic: adamez-f, nmontard
-  - utility functions: adamez-f, nmontard
-- **Parsing**
-  - config/data retrieving: adamez-f
-  - clamping: adamez-f
-- **Maze**
-  - maze structure: nmontard
-  - maze utils: nmontard
-- **Main**
-  - logic: adamez-f
-  - error handling: adamez-f
+[Here](project_management/project_analysis.md) you can see the project analysis and [here](project_management/team_organization.md) you can see the team organization.
 
 ## Resources
 
